@@ -1,0 +1,1940 @@
+-- Thank you @iniovewithamemory for the help!
+local function _tampered()
+    local _f = false
+    pcall(function()
+        local _h = isfunctionhooked
+        if type(_h) == "function" and type(loadstring) == "function" and _h(loadstring) then _f = true end
+    end)
+    return _f
+end
+
+if _tampered() then
+    pcall(function() (warn or print)("Thank you @iniovewithamemory for the help!") end)
+    return { Start = function() end }
+end
+
+local _payload = [=[
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+local a = {}
+
+local b = "https://zynokey.com"
+
+local c = game:GetService("Players")
+local d = game:GetService("UserInputService")
+local e = game:GetService("RunService")
+local f = game:GetService("TweenService")
+local g = game:GetService("HttpService")
+local h = game:GetService("MarketplaceService")
+local i = game:GetService("Stats")
+local j = game:GetService("TextService")
+
+local k = {
+    Accent = "#C6F432",
+    Background = "#0D0D0D",
+    Panel = "#161616",
+    Border = "#262626",
+    Text = "#FFFFFF",
+    Muted = "#8C8C8C",
+    Error = "#FF5C5C",
+    OnAccent = "#0D0D0D",
+}
+
+
+
+local function toColor(l, m)
+    local n, o = pcall(Color3.fromHex, l)
+    if n and typeof(o) == "Color3" then
+        return o
+    end
+    return m
+end
+
+
+
+
+local function buildTheme(...)
+    local l = select("#", ...)
+    local m = {...}
+    local n = {}
+    for o, p in pairs(k) do
+        local q = p
+        for r = 1, l do
+            local s = m[r]
+            if type(s) == "table" and type(s[o]) == "string" and #s[o] > 0 then
+                q = s[o]
+            end
+        end
+        n[o] = toColor(q, Color3.fromHex(p))
+    end
+    return n
+end
+
+local function new(l, m, n)
+    local o = Instance.new(l)
+    for p, q in pairs(m) do
+        o[p] = q
+    end
+    o.Parent = n
+    return o
+end
+
+local function corner(l, m)
+    if m and m > 0 then
+        local n = Instance.new("UICorner")
+        n.CornerRadius = UDim.new(0, m)
+        n.Parent = l
+    end
+end
+
+local function stroke(l, m, n)
+    local o = Instance.new("UIStroke")
+    o.Color = m
+    o.Thickness = n or 1
+    o.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+    o.Parent = l
+    return o
+end
+
+local function padding(l, m, n)
+    local o = Instance.new("UIPadding")
+    o.PaddingLeft = UDim.new(0, m)
+    o.PaddingRight = UDim.new(0, n or m)
+    o.Parent = l
+end
+
+local function label(l, m)
+    local n = {
+        BackgroundTransparency = 1,
+        Font = Enum.Font.Gotham,
+        TextSize = 10,
+        TextColor3 = Color3.new(1, 1, 1),
+        TextXAlignment = Enum.TextXAlignment.Left,
+        TextTruncate = Enum.TextTruncate.AtEnd,
+        Text = "",
+    }
+    for o, p in pairs(m) do
+        n[o] = p
+    end
+    return new("TextLabel", n, l)
+end
+
+local function esc(l)
+    return (tostring(l):gsub("&", "&amp;"):gsub("<", "&lt;"):gsub(">", "&gt;"))
+end
+
+local function hexTag(l, m)
+    return string.format('<font color="#%s">%s</font>', l, m)
+end
+
+
+
+local function rawRequest()
+    return request or http_request or (syn and syn.request) or (http and http.request)
+end
+
+
+
+local function identityHeaders()
+    local l = {}
+    local m, n = pcall(function()
+        return game:GetService("RbxAnalyticsService"):GetClientId()
+    end)
+    if m and type(n) == "string" and n ~= "" then
+        l["X-Zyno-Hwid"] = n
+    end
+    local o = c.LocalPlayer
+    if o then
+        l["X-Zyno-User"] = o.Name
+        l["X-Zyno-Uid"] = tostring(o.UserId)
+    end
+    
+    l["X-Zyno-Game"] = tostring(game.GameId)
+    l["X-Zyno-Place"] = tostring(game.PlaceId)
+    return l
+end
+
+
+
+local function gameSupported(l)
+    if type(l) ~= "table" or #l == 0 then
+        return true
+    end
+    local m, n = tostring(game.GameId), tostring(game.PlaceId)
+    for o, p in ipairs(l) do
+        if type(p) == "table" and (tostring(p.universeId) == m or tostring(p.placeId) == n) then
+            return true
+        end
+    end
+    return false
+end
+
+
+
+
+
+local function zynoRequest(l)
+    local m = rawRequest()
+    if m then
+        local n, o = pcall(m, {Url = l, Method = "GET", Headers = identityHeaders()})
+        if n and type(o) == "table" then
+            return o
+        end
+    end
+    local n = {"soft=1"}
+    for o, p in pairs(identityHeaders()) do
+        local q = o:gsub("^X%-Zyno%-", ""):lower()
+        n[#n + 1] = q .. "=" .. g:UrlEncode(tostring(p))
+    end
+    local o = l .. (l:find("?", 1, true) and "&" or "?") .. table.concat(n, "&")
+    local p, q = pcall(function()
+        return game:HttpGet(o)
+    end)
+    if p and type(q) == "string" then
+        return {StatusCode = 200, Body = q, Headers = {}}
+    end
+    return nil, "Could not reach Zynokey. Check your internet and try again"
+end
+
+
+local function plainRequest(l)
+    local m = rawRequest()
+    if not m then
+        return nil
+    end
+    local n, o = pcall(m, {Url = l, Method = "GET"})
+    if n and type(o) == "table" then
+        return o
+    end
+    return nil
+end
+
+local function fetchConfig(l)
+    local m = zynoRequest(b .. "/api/config/" .. l)
+    if m and m.StatusCode == 200 then
+        local n, o = pcall(g.JSONDecode, g, m.Body)
+        if n and type(o) == "table" then
+            return o
+        end
+    end
+    return {}
+end
+
+
+
+
+
+
+
+
+local l = {}
+local m = "ZynoKey"
+
+local function hasFileApi()
+    return type(writefile) == "function" and type(readfile) == "function" and type(isfile) == "function"
+end
+
+local function keyPath(n)
+    return m .. "/" .. tostring(n):gsub("[^%w%-_]", "_") .. ".key"
+end
+
+
+function l.load(n)
+    if not hasFileApi() then
+        return nil
+    end
+    local o, p = pcall(function()
+        local o = keyPath(n)
+        if isfile(o) then
+            return readfile(o)
+        end
+        return nil
+    end)
+    if o and type(p) == "string" then
+        local q, r = p:match("^%s*(%S+)%s*\n%s*(%d+)")
+        if not q then
+            q = p:match("^%s*(%S+)") 
+            r = "0"
+        end
+        if q then
+            local s = tonumber(r) or 0
+            if s > 0 and os.time() >= s then
+                l.clear(n)
+                return nil
+            end
+            return q, s
+        end
+    end
+    return nil
+end
+
+function l.save(n, o, p)
+    if not hasFileApi() or type(o) ~= "string" or o == "" then
+        return
+    end
+    pcall(function()
+        if type(isfolder) == "function" and type(makefolder) == "function" and not isfolder(m) then
+            makefolder(m)
+        end
+        writefile(keyPath(n), o .. "\n" .. tostring(math.floor(tonumber(p) or 0)))
+    end)
+end
+
+function l.clear(n)
+    if not hasFileApi() then
+        return
+    end
+    pcall(function()
+        local o = keyPath(n)
+        if isfile(o) then
+            if type(delfile) == "function" then
+                delfile(o)
+            else
+                writefile(o, "")
+            end
+        end
+    end)
+end
+
+
+local function timeLeft(n)
+    n = math.max(0, math.floor(n))
+    local o, p, q = math.floor(n / 86400), math.floor(n % 86400 / 3600), math.floor(n % 3600 / 60)
+    if o > 0 then
+        return o .. "d " .. p .. "h"
+    elseif p > 0 then
+        return p .. "h " .. q .. "m"
+    end
+    return math.max(q, 1) .. "m"
+end
+
+local function headerValue(n, o)
+    if type(n.Headers) ~= "table" then
+        return nil
+    end
+    local p = o:lower()
+    for q, r in pairs(n.Headers) do
+        if type(q) == "string" and q:lower() == p then
+            return r
+        end
+    end
+    return nil
+end
+
+
+
+
+local function validate(n, o)
+    local p, q = zynoRequest(b .. "/api/load/" .. n .. "?key=" .. g:UrlEncode(o))
+    if not p then
+        return nil, q, nil
+    end
+    local r = type(p.Body) == "string" and p.Body or ""
+    
+    local s = r:match("^%-%-ZYNOKEY_ERROR (.-)\n") or r:match("^%-%-ZYNOKEY_ERROR (.+)$")
+    if s then
+        p = {StatusCode = 403, Body = s}
+    elseif r:sub(1, 13) == "--ZYNOKEY_OK " then
+        local t, u = r:match("^([^\n]*)\n?(.*)$")
+        local v = t:match("kind=(%S+)")
+        local w = tonumber(t:match("expires=(%d+)"))
+        return u, nil, {kind = v, expires = w}
+    end
+    if p.StatusCode == 200 and type(p.Body) == "string" and #p.Body > 0 then
+        local t = headerValue(p, "X-Zyno-Key-Kind")
+        local u = tonumber(headerValue(p, "X-Zyno-Key-Expires"))
+        return p.Body, nil, {kind = t, expires = u}
+    end
+    local t, u = "Invalid key", nil
+    pcall(function()
+        local v = g:JSONDecode(p.Body)
+        if v and v.message then
+            t = v.message
+        end
+        if v and type(v.error) == "string" then
+            u = v.error
+        end
+    end)
+    return nil, t, u
+end
+
+
+local function RunMainScript(n)
+    if type(n) ~= "string" or n:match("^%s*$") then
+        warn("[ZynoKey] The main script is empty. Ask the script owner to add it on the dashboard.")
+        return false
+    end
+
+    
+    n = n:gsub("^\239\187\191", "")
+
+    
+    local o = n:match("^%s*(https?://%S+)%s*$")
+    if o then
+        local p, q = pcall(function()
+            return game:HttpGet(o)
+        end)
+        if not p or type(q) ~= "string" or q:match("^%s*$") then
+            warn("[ZynoKey] Couldn't download the main script from " .. o .. ": " .. tostring(q))
+            return false
+        end
+        if q:sub(1, 300):lower():find("<html", 1, true) then
+            warn("[ZynoKey] The main script link returned a web page, not a script. Use the raw link.")
+            return false
+        end
+        n = q:gsub("^\239\187\191", "")
+    end
+
+    local p, q = loadstring(n)
+    if not p then
+        warn("[ZynoKey] The main script has a syntax error: " .. tostring(q))
+        return false
+    end
+
+    
+    task.spawn(function()
+        local r, s = pcall(p)
+        if not r then
+            warn("[ZynoKey] The main script errored: " .. tostring(s))
+        end
+    end)
+    return true
+end
+
+
+local function copyText(n)
+    local o = setclipboard or toclipboard or set_clipboard or (Clipboard and Clipboard.set)
+    if type(o) ~= "function" then
+        return false
+    end
+    return (pcall(o, n))
+end
+
+local function parentGui()
+    local n, o = pcall(function()
+        return gethui and gethui()
+    end)
+    if n and o then
+        return o
+    end
+    return c.LocalPlayer:WaitForChild("PlayerGui")
+end
+
+local function getGameName()
+    local n, o = pcall(h.GetProductInfo, h, game.PlaceId)
+    if n and type(o) == "table" and o.Name then
+        return o.Name
+    end
+    return "Unknown game"
+end
+
+local function getPing()
+    local n, o = pcall(function()
+        return i.Network.ServerStatsItem["Data Ping"]:GetValue()
+    end)
+    if n and type(o) == "number" then
+        return math.floor(o + 0.5)
+    end
+    return 0
+end
+
+
+local function loadLogo(n, o)
+    if not n or type(o) ~= "string" or o == "" then
+        return
+    end
+    if o:find("^rbxassetid://") then
+        n.Image = o
+        return
+    end
+    if o:find("^https://") and writefile and getcustomasset then
+        local p = plainRequest(o)
+        if p and p.StatusCode == 200 and type(p.Body) == "string" then
+            local q = "zynokey_logo_" .. tostring(#o) .. "_" .. tostring(#p.Body) .. ".png"
+            pcall(writefile, q, p.Body)
+            local r, s = pcall(getcustomasset, q)
+            if r and n.Parent then
+                n.Image = s
+            end
+        end
+    end
+end
+
+
+
+
+
+local n = {}
+
+
+n.Profiles = {
+    PC      = { width = 0.40, height = 0.55, min = 1.00, max = 1.80 },
+    Mobile  = { width = 0.92, height = 0.85, min = 0.55, max = 1.00 },
+    Console = { width = 0.45, height = 0.60, min = 1.30, max = 2.20 },
+}
+
+n.SizeModes = { Auto = 1.00, Small = 0.85, Large = 1.20 }
+
+function n.getDevice()
+    local o = game:GetService("UserInputService")
+    local p = game:GetService("GuiService")
+
+    local q, r = pcall(function() return p:IsTenFootInterface() end)
+    if q and r then return "Console" end
+
+    if o.TouchEnabled and not o.KeyboardEnabled and not o.MouseEnabled then
+        return "Mobile"
+    end
+
+    
+    local s = workspace.CurrentCamera
+    if o.TouchEnabled and s and math.min(s.ViewportSize.X, s.ViewportSize.Y) < 600 then
+        return "Mobile"
+    end
+
+    return "PC"
+end
+
+
+function n.compute(o, p, q, r, s, t)
+    local u = n.Profiles[o] or n.Profiles.PC
+    if r <= 0 or s <= 0 or p <= 0 or q <= 0 then return 1 end
+
+    local v = (p * u.width) / r
+    local w = (q * u.height) / s
+    local x = math.min(v, w)
+    x = math.clamp and math.clamp(x, u.min, u.max) or math.max(u.min, math.min(u.max, x))
+
+    
+    local y = n.SizeModes[t or "Auto"] or 1
+    if type(t) == "number" then
+        y = math.max(0.7, math.min(1.4, t / 100))
+    end
+    x = x * y
+
+    
+    local z = math.min((p * 0.96) / r, (q * 0.92) / s)
+    if x > z then x = z end
+
+    return math.floor(x * 100 + 0.5) / 100
+end
+
+function n.apply(o, p)
+    local q, r = o.Size.X.Offset, o.Size.Y.Offset
+    if q <= 0 or r <= 0 then
+        
+        q, r = o.AbsoluteSize.X, o.AbsoluteSize.Y
+    end
+
+    local s = o:FindFirstChildOfClass("UIScale") or Instance.new("UIScale")
+    s.Parent = o
+
+    local t = n.getDevice()
+
+    local function update()
+        local u = workspace.CurrentCamera
+        if not u then return end
+        local v = u.ViewportSize
+        s.Scale = n.compute(t, v.X, v.Y, q, r, p)
+    end
+
+    update()
+
+    local u = {}
+    local function watchCamera(v)
+        if v then
+            table.insert(u, v:GetPropertyChangedSignal("ViewportSize"):Connect(update))
+        end
+    end
+    watchCamera(workspace.CurrentCamera)
+    table.insert(u, workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(function()
+        watchCamera(workspace.CurrentCamera)
+        update()
+    end))
+
+    
+    table.insert(u, o.AncestryChanged:Connect(function(v, w)
+        if w == nil then
+            for x, y in ipairs(u) do y:Disconnect() end
+        end
+    end))
+
+    return t, s
+end
+
+
+
+local function makeRoot(o, p, q, r, s)
+    local t = new("CanvasGroup", {
+        Size = UDim2.fromOffset(q, r),
+        BackgroundColor3 = p.Background,
+        BorderSizePixel = 0,
+        GroupTransparency = 1,
+        Active = true,
+    }, o)
+    corner(t, s)
+    stroke(t, p.Border, 1)
+    return t
+end
+
+local function circle(o, p, q, r, s)
+    local t = new("ImageLabel", {
+        Size = UDim2.fromOffset(q, q),
+        Position = UDim2.fromOffset(r, s),
+        BackgroundColor3 = p.Border,
+        BorderSizePixel = 0,
+        ScaleType = Enum.ScaleType.Crop,
+        Image = "",
+    }, o)
+    corner(t, q / 2)
+    stroke(t, p.Accent, 2)
+    return t
+end
+
+local function logoImage(o, p, q, r, s, t)
+    local u = new("ImageLabel", {
+        Size = UDim2.fromOffset(q, q),
+        Position = UDim2.fromOffset(r, s),
+        BackgroundTransparency = 1,
+        ScaleType = Enum.ScaleType.Fit,
+        Image = "",
+    }, o)
+    corner(u, t or 0)
+    return u
+end
+
+
+
+local function makeControls(o, p, q, r)
+    o.Layout = r
+    local s = 6
+    local t = r.w
+    local u = (r.w - s) / 2
+    if r.inline then
+        u = r.btnW
+        t = r.w - (u * 2 + s * 2)
+    end
+
+    local v = new("TextBox", {
+        Size = UDim2.fromOffset(t, r.boxH),
+        Position = UDim2.fromOffset(r.x, r.boxY),
+        PlaceholderText = r.placeholder or "Paste your key",
+        Text = "",
+        ClearTextOnFocus = false,
+        Font = r.font or Enum.Font.Gotham,
+        TextSize = r.boxSize or 11,
+        TextColor3 = r.boxText or q.Text,
+        PlaceholderColor3 = q.Muted,
+        BackgroundColor3 = r.boxBg or q.Panel,
+        BorderSizePixel = 0,
+        TextXAlignment = Enum.TextXAlignment.Left,
+        ClipsDescendants = true,
+    }, p)
+    corner(v, r.radius)
+    o.BoxStroke = stroke(v, r.boxStroke or q.Border, 1)
+    o.BoxStrokeNormal = r.boxStroke or q.Border
+    o.FocusColor = r.focus or q.Accent
+    padding(v, 9)
+    o.Box = v
+
+    o.Buttons = {}
+    local function mk(w, x, y, z)
+        local A = z and (r.primaryBg or q.Accent) or (r.btnBg or q.Panel)
+        local B = z and A:Lerp(Color3.new(1, 1, 1), 0.18) or (r.btnOver or q.Border)
+        local C = new("TextButton", {
+            Size = UDim2.fromOffset(y, r.inline and r.boxH or r.btnH),
+            Position = UDim2.fromOffset(x, r.inline and r.boxY or r.btnY),
+            Text = w,
+            Font = r.btnFont or Enum.Font.GothamBold,
+            TextSize = r.btnSize or 10,
+            TextColor3 = z and (r.primaryText or q.OnAccent) or (r.btnText or q.Text),
+            BackgroundColor3 = A,
+            BorderSizePixel = 0,
+            AutoButtonColor = false,
+        }, p)
+        corner(C, r.radius)
+        if not z then
+            stroke(C, q.Border, 1)
+        end
+        o.Buttons[#o.Buttons + 1] = {C, A, B}
+        return C
+    end
+
+    if r.inline then
+        o.GetKey = mk(r.getText or "Get key", r.x + t + s, u, false)
+        o.Submit = mk(r.submitText or "Submit", r.x + t + s * 2 + u, u, true)
+    else
+        o.GetKey = mk(r.getText or "Get key", r.x, u, false)
+        o.Submit = mk(r.submitText or "Submit", r.x + u + s, u, true)
+    end
+end
+
+local function newUI(o, p, q, r)
+    return {Root = o, Width = p, Height = q, accentHex = r.theme.Accent:ToHex()}
+end
+
+local function liveText(o, p, q, r, s)
+    local t = {}
+    if o.show.fps then
+        t[#t + 1] = s.fps(r, p)
+    end
+    if o.show.ping then
+        t[#t + 1] = s.ping(r, q)
+    end
+    return table.concat(t, s.sep)
+end
+
+local o = {
+    fps = function(o, p) return "FPS " .. hexTag(o, tostring(p)) end,
+    ping = function(o, p) return "Ping " .. hexTag(o, p .. " ms") end,
+    sep = "   ",
+}
+
+
+
+
+
+local p = Color3.fromRGB(88, 101, 242)
+
+local function textHeight(q, r, s, t)
+    local u, v = pcall(function()
+        return j:GetTextSize(q, r, s, Vector2.new(t, 1000))
+    end)
+    if u and typeof(v) == "Vector2" then
+        return math.ceil(v.Y)
+    end
+    local w = math.max(1, math.floor(t / (r * 0.55)))
+    return math.ceil(#q / w) * (r + 3)
+end
+
+
+
+local function openGap(q, r, s)
+    for t, u in ipairs(q.Root:GetChildren()) do
+        if u:IsA("GuiObject") then
+            local v, w = u.Position.Y.Offset, u.Size.Y.Offset
+            if v >= r then
+                u.Position = u.Position + UDim2.fromOffset(0, s)
+            elseif v + w > r then
+                u.Size = u.Size + UDim2.fromOffset(0, s)
+            end
+        end
+    end
+    q.Height = q.Height + s
+    q.Root.Size = UDim2.fromOffset(q.Width, q.Height)
+    local t = q.Layout
+    if t then
+        if t.boxY >= r then t.boxY = t.boxY + s end
+        if t.btnY and t.btnY >= r then t.btnY = t.btnY + s end
+    end
+end
+
+local function addInfo(q, r, s)
+    if r.info == "" or not q.Layout then
+        return
+    end
+    local t = q.Layout
+    local u, v = q.InfoX or t.x, q.InfoW or t.w
+    local w = q.InfoY or t.boxY
+    local x = q.InfoFont or Enum.Font.Gotham
+    local y = q.InfoSize or 9
+    local z = textHeight(r.info, y, x, v) + 2
+    openGap(q, w, z + 8)
+    label(q.Root, {
+        Size = UDim2.fromOffset(v, z), Position = UDim2.fromOffset(u, w),
+        Text = r.info, Font = x, TextSize = y, TextColor3 = s.Muted,
+        TextWrapped = true, TextTruncate = Enum.TextTruncate.None,
+        TextYAlignment = Enum.TextYAlignment.Top,
+        TextXAlignment = q.InfoAlign or Enum.TextXAlignment.Left,
+    })
+end
+
+local function addDiscord(q, r)
+    if r.discord == "" or not q.Layout then
+        return
+    end
+    local s = q.Layout
+    local t = q.DiscordH or 26
+    local u = q.DiscordY or ((s.inline and (s.boxY + s.boxH) or (s.btnY + s.btnH)) + 6)
+    openGap(q, u, t + 6)
+    local v = p:Lerp(Color3.new(1, 1, 1), 0.15)
+    local w = new("TextButton", {
+        Size = UDim2.fromOffset(s.w, t), Position = UDim2.fromOffset(s.x, u),
+        Text = q.DiscordText or "Join our Discord",
+        Font = s.btnFont or Enum.Font.GothamBold, TextSize = s.btnSize or 10,
+        TextColor3 = Color3.new(1, 1, 1), BackgroundColor3 = p,
+        BorderSizePixel = 0, AutoButtonColor = false,
+    }, q.Root)
+    corner(w, s.radius)
+    q.Discord = w
+    q.Buttons[#q.Buttons + 1] = {w, p, v}
+end
+
+local function initialOf(q)
+    local r = tostring(q or "?"):match("%w") or "?"
+    return r:upper()
+end
+
+
+local function badge(q, r, s, t, u, v, w, x)
+    local y = new("Frame", {
+        Size = UDim2.fromOffset(u, u), Position = UDim2.fromOffset(v, w),
+        BackgroundColor3 = s.Accent, BorderSizePixel = 0,
+    }, r)
+    corner(y, x)
+    if t.logo ~= "" then
+        y.BackgroundTransparency = 1
+        q.Logo = logoImage(y, s, u, 0, 0, x)
+    else
+        label(y, {
+            Size = UDim2.fromOffset(u, u), Text = initialOf(t.title),
+            Font = Enum.Font.GothamBlack, TextSize = math.floor(u * 0.5), TextColor3 = s.OnAccent,
+            TextXAlignment = Enum.TextXAlignment.Center,
+        })
+    end
+    return y
+end
+
+
+
+
+
+
+local q = {}
+
+
+q.profile = function(r, s)
+    local t = s.theme
+    local u, v = 340, 190
+    local w = newUI(makeRoot(r, t, u, v, 12), u, v, s)
+    local x = w.Root
+    local y = s.show
+
+    local z = y.avatar or y.gameTitle or y.gameId
+    local A = z and 122 or 0
+    local B, C
+
+    if z then
+        local D = new("Frame", {Size = UDim2.fromOffset(A, v), BackgroundColor3 = t.Panel, BorderSizePixel = 0}, x)
+        new("Frame", {Size = UDim2.fromOffset(1, v), Position = UDim2.fromOffset(A - 1, 0), BackgroundColor3 = t.Border, BorderSizePixel = 0}, x)
+        local E = 24
+        if y.avatar then
+            w.Avatar = circle(D, t, 54, (A - 54) / 2, E)
+            label(D, {
+                Size = UDim2.fromOffset(A - 12, 16), Position = UDim2.fromOffset(6, E + 64),
+                Text = s.displayName, Font = Enum.Font.GothamBold, TextSize = 11, TextColor3 = t.Text,
+                TextXAlignment = Enum.TextXAlignment.Center,
+            })
+            E += 84
+        end
+        if y.gameTitle then
+            B = label(D, {
+                Size = UDim2.fromOffset(A - 12, 14), Position = UDim2.fromOffset(6, E),
+                Text = "Loading...", TextSize = 9, TextColor3 = t.Muted, TextXAlignment = Enum.TextXAlignment.Center,
+            })
+            E += 17
+        end
+        if y.gameId then
+            label(D, {
+                Size = UDim2.fromOffset(A - 12, 12), Position = UDim2.fromOffset(6, E),
+                Text = "ID " .. tostring(s.placeId), Font = Enum.Font.Code, TextSize = 8, TextColor3 = t.Accent,
+                TextXAlignment = Enum.TextXAlignment.Center,
+            })
+        end
+    end
+
+    local D = A + 16
+    local E = u - D - 16
+    local F = D
+    if s.logo ~= "" then
+        w.Logo = logoImage(x, t, 22, D, 12)
+        F = D + 28
+    end
+    label(x, {
+        Size = UDim2.fromOffset(E - (F - D), 20), Position = UDim2.fromOffset(F, 13),
+        Text = s.title, Font = Enum.Font.GothamBold, TextSize = 15, TextColor3 = t.Text,
+    })
+    label(x, {
+        Size = UDim2.fromOffset(E, 12), Position = UDim2.fromOffset(D, 34),
+        Text = "Made by " .. s.madeBy, TextSize = 9, TextColor3 = t.Muted,
+    })
+    new("Frame", {Size = UDim2.fromOffset(26, 3), Position = UDim2.fromOffset(D, 52), BackgroundColor3 = t.Accent, BorderSizePixel = 0}, x)
+
+    makeControls(w, x, t, {x = D, w = E, boxY = 64, boxH = 30, btnY = 102, btnH = 28, radius = 6})
+
+    w.Status = label(x, {
+        Size = UDim2.fromOffset(E, 14), Position = UDim2.fromOffset(D, 138),
+        Text = "Get a key, then paste it above", TextSize = 9, TextColor3 = t.Muted,
+    })
+    if y.fps or y.ping then
+        C = label(x, {
+            Size = UDim2.fromOffset(E, 14), Position = UDim2.fromOffset(D, 160),
+            RichText = true, TextSize = 9, TextColor3 = t.Muted,
+        })
+    end
+
+    w.Update = function(G)
+        if B and G.game then
+            B.Text = G.game
+        end
+        if C then
+            C.Text = liveText(s, G.fps, G.ping, w.accentHex, o)
+        end
+    end
+    return w
+end
+
+
+q.strip = function(r, s)
+    local t = s.theme
+    local u, v = 360, 160
+    local w = newUI(makeRoot(r, t, u, v, 4), u, v, s)
+    local x = w.Root
+    local y = s.show
+
+    local z = 14
+    if s.logo ~= "" then
+        w.Logo = logoImage(x, t, 24, 14, 12)
+        z = 44
+    end
+    label(x, {
+        Size = UDim2.fromOffset(u - z - 14, 18), Position = UDim2.fromOffset(z, 11),
+        Text = s.title, Font = Enum.Font.GothamBold, TextSize = 14, TextColor3 = t.Text,
+    })
+    label(x, {
+        Size = UDim2.fromOffset(u - z - 14, 12), Position = UDim2.fromOffset(z, 29),
+        Text = "Made by " .. s.madeBy, TextSize = 9, TextColor3 = t.Muted,
+    })
+
+    makeControls(w, x, t, {x = 14, w = u - 28, boxY = 52, boxH = 30, inline = true, btnW = 62, radius = 3})
+
+    w.Status = label(x, {
+        Size = UDim2.fromOffset(u - 28, 12), Position = UDim2.fromOffset(14, 88),
+        Text = "Get a key, then paste it above", TextSize = 9, TextColor3 = t.Muted,
+    })
+
+    
+    local A = v - 44
+    new("Frame", {Size = UDim2.fromOffset(u, 44), Position = UDim2.fromOffset(0, A), BackgroundColor3 = t.Panel, BorderSizePixel = 0}, x)
+    new("Frame", {Size = UDim2.fromOffset(u, 1), Position = UDim2.fromOffset(0, A), BackgroundColor3 = t.Border, BorderSizePixel = 0}, x)
+
+    local B = 12
+    local C, D
+    if y.avatar then
+        w.Avatar = circle(x, t, 28, B, A + 8)
+        label(x, {Size = UDim2.fromOffset(78, 12), Position = UDim2.fromOffset(B + 34, A + 8), Text = s.displayName, Font = Enum.Font.GothamBold, TextSize = 9, TextColor3 = t.Text})
+        label(x, {Size = UDim2.fromOffset(78, 10), Position = UDim2.fromOffset(B + 34, A + 22), Text = "Player", TextSize = 8, TextColor3 = t.Muted})
+        B += 118
+    end
+    if y.gameTitle then
+        C = label(x, {Size = UDim2.fromOffset(88, 12), Position = UDim2.fromOffset(B, A + 8), Text = "Loading...", Font = Enum.Font.GothamBold, TextSize = 9, TextColor3 = t.Text})
+        label(x, {Size = UDim2.fromOffset(88, 10), Position = UDim2.fromOffset(B, A + 22), Text = "Game", TextSize = 8, TextColor3 = t.Muted})
+        B += 94
+    end
+    if y.gameId then
+        label(x, {Size = UDim2.fromOffset(80, 12), Position = UDim2.fromOffset(B, A + 8), Text = tostring(s.placeId), Font = Enum.Font.Code, TextSize = 9, TextColor3 = t.Accent})
+        label(x, {Size = UDim2.fromOffset(80, 10), Position = UDim2.fromOffset(B, A + 22), Text = "Game ID", TextSize = 8, TextColor3 = t.Muted})
+    end
+    if y.fps or y.ping then
+        D = label(x, {
+            Size = UDim2.fromOffset(70, 28), Position = UDim2.fromOffset(u - 82, A + 8),
+            RichText = true, TextSize = 9, TextColor3 = t.Muted, TextXAlignment = Enum.TextXAlignment.Right,
+            TextWrapped = true,
+        })
+    end
+
+    w.Update = function(E)
+        if C and E.game then
+            C.Text = E.game
+        end
+        if D then
+            D.Text = liveText(s, E.fps, E.ping, w.accentHex, {
+                fps = o.fps, ping = o.ping, sep = "\n",
+            })
+        end
+    end
+    return w
+end
+
+
+q.glass = function(r, s)
+    local t = s.theme
+    local u, v = 340, 180
+    local w = newUI(makeRoot(r, t, u, v, 16), u, v, s)
+    local x = w.Root
+    local y = s.show
+
+    local z = Instance.new("UIGradient")
+    z.Rotation = 40
+    z.Color = ColorSequence.new(t.Background:Lerp(t.Accent, 0.2), t.Background)
+    z.Transparency = NumberSequence.new(0)
+    z.Parent = x
+
+    local A = 16
+    if y.avatar then
+        w.Avatar = circle(x, t, 40, 16, 14)
+        A = 66
+    elseif s.logo ~= "" then
+        w.Logo = logoImage(x, t, 40, 16, 14)
+        A = 66
+    end
+    label(x, {
+        Size = UDim2.fromOffset(u - A - 16, 20), Position = UDim2.fromOffset(A, 16),
+        Text = s.title, Font = Enum.Font.GothamBold, TextSize = 15, TextColor3 = t.Text,
+    })
+    label(x, {
+        Size = UDim2.fromOffset(u - A - 16, 12), Position = UDim2.fromOffset(A, 37),
+        Text = "Made by " .. s.madeBy, TextSize = 9, TextColor3 = t.Muted,
+    })
+
+    makeControls(w, x, t, {
+        x = 16, w = u - 32, boxY = 66, boxH = 30, btnY = 102, btnH = 28, radius = 10,
+        boxBg = t.Background:Lerp(Color3.new(0, 0, 0), 0.35),
+        btnBg = t.Panel:Lerp(t.Text, 0.06), btnOver = t.Panel:Lerp(t.Text, 0.14),
+    })
+
+    w.Status = label(x, {
+        Size = UDim2.fromOffset(u - 32, 12), Position = UDim2.fromOffset(16, 136),
+        Text = "Get a key, then paste it above", TextSize = 9, TextColor3 = t.Muted,
+    })
+
+    local B = new("Frame", {Size = UDim2.fromOffset(u - 32, 20), Position = UDim2.fromOffset(16, 152), BackgroundTransparency = 1}, x)
+    local C = Instance.new("UIListLayout")
+    C.FillDirection = Enum.FillDirection.Horizontal
+    C.Padding = UDim.new(0, 4)
+    C.SortOrder = Enum.SortOrder.LayoutOrder
+    C.Parent = B
+
+    local D = 0
+    local function pill(E, F)
+        D += 1
+        local G = new("TextLabel", {
+            Size = UDim2.fromOffset(0, 20), AutomaticSize = Enum.AutomaticSize.X,
+            BackgroundColor3 = t.Text:Lerp(t.Background, 0.9), BorderSizePixel = 0,
+            RichText = true, Text = E, Font = Enum.Font.Gotham, TextSize = 8, TextColor3 = t.Muted,
+            TextTruncate = Enum.TextTruncate.AtEnd, LayoutOrder = D,
+        }, B)
+        corner(G, 10)
+        padding(G, 6)
+        if F then
+            local H = Instance.new("UISizeConstraint")
+            H.MaxSize = Vector2.new(F, 20)
+            H.Parent = G
+        end
+        return G
+    end
+
+    local E, F
+    if y.avatar then
+        pill(esc(s.displayName), 58)
+    end
+    if y.gameTitle then
+        E = pill("Loading...", 76)
+    end
+    if y.gameId then
+        pill("ID " .. hexTag(w.accentHex, tostring(s.placeId)), 82)
+    end
+    if y.fps or y.ping then
+        F = pill("", 76)
+    end
+
+    w.Update = function(G)
+        if E and G.game then
+            E.Text = esc(G.game)
+        end
+        if F then
+            F.Text = liveText(s, G.fps, G.ping, w.accentHex, {
+                fps = function(H, I) return hexTag(H, tostring(I)) .. "fps" end,
+                ping = function(H, I) return hexTag(H, tostring(I)) .. "ms" end,
+                sep = " · ",
+            })
+        end
+    end
+    return w
+end
+
+
+q.panel = function(r, s)
+    local t = s.theme
+    local u, v = 360, 176
+    local w = newUI(makeRoot(r, t, u, v, 3), u, v, s)
+    local x = w.Root
+    local y = s.show
+
+    new("Frame", {Size = UDim2.fromOffset(4, v), BackgroundColor3 = t.Accent, BorderSizePixel = 0}, x)
+    new("Frame", {Size = UDim2.fromOffset(u - 4, 46), Position = UDim2.fromOffset(4, 0), BackgroundColor3 = t.Panel, BorderSizePixel = 0}, x)
+    new("Frame", {Size = UDim2.fromOffset(u - 4, 1), Position = UDim2.fromOffset(4, 46), BackgroundColor3 = t.Border, BorderSizePixel = 0}, x)
+
+    local z = 18
+    if s.logo ~= "" then
+        w.Logo = logoImage(x, t, 24, 18, 11)
+        z = 48
+    end
+    local A = y.avatar and 110 or 0
+    label(x, {
+        Size = UDim2.fromOffset(u - z - A - 14, 18), Position = UDim2.fromOffset(z, 7),
+        Text = s.title, Font = Enum.Font.GothamBold, TextSize = 14, TextColor3 = t.Text,
+    })
+    label(x, {
+        Size = UDim2.fromOffset(u - z - A - 14, 12), Position = UDim2.fromOffset(z, 26),
+        Text = "Made by " .. s.madeBy, TextSize = 9, TextColor3 = t.Muted,
+    })
+    if y.avatar then
+        w.Avatar = circle(x, t, 30, u - 44, 8)
+        label(x, {
+            Size = UDim2.fromOffset(70, 14), Position = UDim2.fromOffset(u - 120, 16),
+            Text = s.displayName, Font = Enum.Font.GothamBold, TextSize = 9, TextColor3 = t.Text,
+            TextXAlignment = Enum.TextXAlignment.Right,
+        })
+    end
+
+    makeControls(w, x, t, {x = 18, w = u - 32, boxY = 58, boxH = 30, btnY = 94, btnH = 28, radius = 2})
+
+    w.Status = label(x, {
+        Size = UDim2.fromOffset(u - 32, 12), Position = UDim2.fromOffset(18, 128),
+        Text = "Get a key, then paste it above", TextSize = 9, TextColor3 = t.Muted,
+    })
+
+    local B
+    if y.gameTitle or y.gameId or y.fps or y.ping then
+        B = label(x, {
+            Size = UDim2.fromOffset(u - 32, 14), Position = UDim2.fromOffset(18, 150),
+            RichText = true, TextSize = 8, TextColor3 = t.Muted,
+        })
+    end
+
+    w.Update = function(C)
+        if not B then
+            return
+        end
+        local D = {}
+        if y.gameTitle then
+            D[#D + 1] = esc(C.game or "Loading...")
+        end
+        if y.gameId then
+            D[#D + 1] = "ID " .. hexTag(w.accentHex, tostring(s.placeId))
+        end
+        local E = liveText(s, C.fps, C.ping, w.accentHex, o)
+        if E ~= "" then
+            D[#D + 1] = E
+        end
+        B.Text = table.concat(D, "    ")
+    end
+    return w
+end
+
+
+q.terminal = function(r, s)
+    local t = s.theme
+    local u, v = 360, 176
+    local w = t.Background:Lerp(Color3.new(0, 0, 0), 0.45)
+    local x = makeRoot(r, t, u, v, 0)
+    x.BackgroundColor3 = w
+    local y = newUI(x, u, v, s)
+    local z = s.show
+    local A = Enum.Font.Code
+    local B = 14
+
+    local C = B
+    if s.logo ~= "" then
+        y.Logo = logoImage(x, t, 18, B, 10)
+        C = B + 24
+    end
+    label(x, {
+        Size = UDim2.fromOffset(u - C - 14, 18), Position = UDim2.fromOffset(C, 10),
+        Text = "> " .. s.title, Font = Enum.Font.Code, TextSize = 14, TextColor3 = t.Text,
+    })
+
+    local D = label(x, {
+        Size = UDim2.fromOffset(u - 28, 12), Position = UDim2.fromOffset(B, 30),
+        RichText = true, Font = A, TextSize = 10, TextColor3 = t.Muted,
+    })
+    local E
+    if z.gameTitle or z.gameId then
+        E = label(x, {
+            Size = UDim2.fromOffset(u - 28, 12), Position = UDim2.fromOffset(B, 44),
+            RichText = true, Font = A, TextSize = 10, TextColor3 = t.Muted,
+        })
+    end
+    if z.avatar then
+        y.Avatar = circle(x, t, 22, u - 36, 8)
+    end
+
+    makeControls(y, x, t, {
+        x = B, w = u - 28, boxY = 62, boxH = 26, btnY = 94, btnH = 24, radius = 0,
+        font = A, boxSize = 11, boxBg = w, boxStroke = t.Accent, boxText = t.Accent,
+        btnBg = w, btnOver = t.Panel, btnFont = A, btnSize = 10,
+        getText = "[ GET KEY ]", submitText = "[ SUBMIT ]", placeholder = "key: _",
+    })
+    y.DiscordText = "[ DISCORD ]"
+    y.InfoFont = A
+
+    y.Status = label(x, {
+        Size = UDim2.fromOffset(u - 28, 12), Position = UDim2.fromOffset(B, 124),
+        Text = "> get a key, then paste it above", Font = A, TextSize = 10, TextColor3 = t.Muted,
+    })
+    local F
+    if z.fps or z.ping then
+        F = label(x, {
+            Size = UDim2.fromOffset(u - 28, 12), Position = UDim2.fromOffset(B, 148),
+            RichText = true, Font = A, TextSize = 10, TextColor3 = t.Muted,
+        })
+    end
+
+    y.Update = function(G)
+        local H = y.accentHex
+        local I = ""
+        if z.avatar then
+            I = "  ·  user = " .. hexTag(H, esc(s.displayName))
+        end
+        D.Text = "made_by = " .. hexTag(H, esc(s.madeBy)) .. I
+        if E then
+            local J = {}
+            if z.gameTitle then
+                J[#J + 1] = "game = " .. hexTag(H, esc(G.game or "..."))
+            end
+            if z.gameId then
+                J[#J + 1] = "id = " .. hexTag(H, tostring(s.placeId))
+            end
+            E.Text = table.concat(J, "  ")
+        end
+        if F then
+            F.Text = liveText(s, G.fps, G.ping, H, {
+                fps = function(J, K) return "fps=" .. hexTag(J, tostring(K)) end,
+                ping = function(J, K) return "ping=" .. hexTag(J, K .. "ms") end,
+                sep = "  ",
+            })
+        end
+    end
+    return y
+end
+
+
+
+q.split = function(r, s)
+    local t = s.theme
+    local u, v = 400, 178
+    local w = newUI(makeRoot(r, t, u, v, 12), u, v, s)
+    local x = w.Root
+    local y = s.show
+    local z = 150
+
+    local A = new("Frame", {
+        Size = UDim2.fromOffset(z, v), BackgroundColor3 = t.Accent:Lerp(t.Background, 0.78), BorderSizePixel = 0,
+    }, x)
+    local B = Instance.new("UIGradient")
+    B.Rotation = 90
+    B.Color = ColorSequence.new(Color3.new(1, 1, 1), Color3.new(0.75, 0.75, 0.75))
+    B.Parent = A
+    badge(w, A, t, s, 26, 14, 14, 6)
+    label(A, {
+        Size = UDim2.fromOffset(z - 28, 34), Position = UDim2.fromOffset(14, 46),
+        Text = s.title, Font = Enum.Font.GothamBlack, TextSize = 13, TextColor3 = t.Text,
+        TextWrapped = true, TextTruncate = Enum.TextTruncate.None, TextYAlignment = Enum.TextYAlignment.Top,
+    })
+    label(A, {
+        Size = UDim2.fromOffset(z - 28, 12), Position = UDim2.fromOffset(14, 80),
+        Text = "Made by " .. s.madeBy, TextSize = 9, TextColor3 = t.Muted,
+    })
+
+    local C = 100
+    local function chip(D)
+        local E = label(A, {
+            Size = UDim2.fromOffset(z - 28, 18), Position = UDim2.fromOffset(14, C),
+            RichText = true, Text = D, TextSize = 8, TextColor3 = t.Text,
+            BackgroundTransparency = 0.55, BackgroundColor3 = t.Background,
+        })
+        corner(E, 4)
+        padding(E, 6)
+        C += 22
+        return E
+    end
+    if y.avatar then chip(esc(s.displayName)) end
+    local D, E
+    if y.gameTitle or y.gameId then D = chip("Loading...") end
+    if y.fps or y.ping then E = chip("") end
+
+    local F = z + 16
+    local G = u - F - 16
+    makeControls(w, x, t, {x = F, w = G, boxY = 22, boxH = 30, btnY = 60, btnH = 28, radius = 7})
+    w.Status = label(x, {
+        Size = UDim2.fromOffset(G, 12), Position = UDim2.fromOffset(F, 98),
+        Text = "Get a key, then paste it above", TextSize = 9, TextColor3 = t.Muted,
+    })
+
+    w.Update = function(H)
+        if D then
+            local I = {}
+            if y.gameTitle then I[#I + 1] = esc(H.game or "Loading...") end
+            if y.gameId then I[#I + 1] = hexTag(w.accentHex, tostring(s.placeId)) end
+            D.Text = table.concat(I, " · ")
+        end
+        if E then
+            E.Text = liveText(s, H.fps, H.ping, w.accentHex, {
+                fps = function(I, J) return hexTag(I, tostring(J)) .. " fps" end,
+                ping = function(I, J) return hexTag(I, tostring(J)) .. " ms" end,
+                sep = " · ",
+            })
+        end
+    end
+    return w
+end
+
+
+q.steps = function(r, s)
+    local t = s.theme
+    local u, v = 380, 196
+    local w = newUI(makeRoot(r, t, u, v, 12), u, v, s)
+    local x = w.Root
+    local y = s.show
+    local z, A = 16, u - 32
+
+    badge(w, x, t, s, 30, z, 14, 15)
+    label(x, {
+        Size = UDim2.fromOffset(A - 40, 18), Position = UDim2.fromOffset(z + 40, 14),
+        Text = s.title, Font = Enum.Font.GothamBold, TextSize = 14, TextColor3 = t.Text,
+    })
+    label(x, {
+        Size = UDim2.fromOffset(A - 40, 12), Position = UDim2.fromOffset(z + 40, 32),
+        Text = "Made by " .. s.madeBy, TextSize = 9, TextColor3 = t.Muted,
+    })
+
+    local B = {"Press Get key and open the link", "Finish the steps and copy the key", "Paste it below and submit"}
+    local C = 6
+    local D = (A - C * 2) / 3
+    for E, F in ipairs(B) do
+        local G = z + (E - 1) * (D + C)
+        local H = new("Frame", {
+            Size = UDim2.fromOffset(D, 40), Position = UDim2.fromOffset(G, 56),
+            BackgroundColor3 = t.Panel, BorderSizePixel = 0,
+        }, x)
+        corner(H, 7)
+        stroke(H, E == 1 and t.Accent or t.Border, 1)
+        local I = new("Frame", {Size = UDim2.fromOffset(14, 14), Position = UDim2.fromOffset(7, 6), BackgroundColor3 = t.Accent, BorderSizePixel = 0}, H)
+        corner(I, 7)
+        label(I, {Size = UDim2.fromOffset(14, 14), Text = tostring(E), Font = Enum.Font.GothamBold, TextSize = 8, TextColor3 = t.OnAccent, TextXAlignment = Enum.TextXAlignment.Center})
+        label(H, {
+            Size = UDim2.fromOffset(D - 14, 16), Position = UDim2.fromOffset(7, 22),
+            Text = F, TextSize = 7, TextColor3 = t.Muted, TextWrapped = true, TextTruncate = Enum.TextTruncate.None,
+            TextYAlignment = Enum.TextYAlignment.Top,
+        })
+    end
+    w.InfoY = 56
+
+    makeControls(w, x, t, {x = z, w = A, boxY = 106, boxH = 30, btnY = 142, btnH = 28, radius = 7})
+    w.Status = label(x, {
+        Size = UDim2.fromOffset(A, 12), Position = UDim2.fromOffset(z, 178),
+        Text = "Get a key, then paste it above", TextSize = 9, TextColor3 = t.Muted,
+    })
+    local E
+    if y.fps or y.ping then
+        E = label(x, {
+            Size = UDim2.fromOffset(140, 14), Position = UDim2.fromOffset(u - 156, 16),
+            RichText = true, TextSize = 9, TextColor3 = t.Muted, TextXAlignment = Enum.TextXAlignment.Right,
+        })
+    end
+    w.Update = function(F)
+        if E then
+            E.Text = liveText(s, F.fps, F.ping, w.accentHex, o)
+        end
+    end
+    return w
+end
+
+
+q.slim = function(r, s)
+    local t = s.theme
+    local u, v = 460, 104
+    local w = newUI(makeRoot(r, t, u, v, 10), u, v, s)
+    local x = w.Root
+    local y = s.show
+    local z = 14
+
+    badge(w, x, t, s, 28, z, 12, 7)
+    label(x, {
+        Size = UDim2.fromOffset(260, 16), Position = UDim2.fromOffset(z + 38, 12),
+        Text = s.title, Font = Enum.Font.GothamBold, TextSize = 13, TextColor3 = t.Text,
+    })
+    label(x, {
+        Size = UDim2.fromOffset(260, 12), Position = UDim2.fromOffset(z + 38, 28),
+        Text = "Made by " .. s.madeBy, TextSize = 9, TextColor3 = t.Muted,
+    })
+    local A
+    if y.fps or y.ping or y.avatar then
+        A = label(x, {
+            Size = UDim2.fromOffset(150, 14), Position = UDim2.fromOffset(u - z - 150, 18),
+            RichText = true, TextSize = 9, TextColor3 = t.Muted, TextXAlignment = Enum.TextXAlignment.Right,
+        })
+    end
+    w.InfoY = 50
+    makeControls(w, x, t, {x = z, w = u - z * 2, boxY = 52, boxH = 30, inline = true, btnW = 70, radius = 7})
+    w.Status = label(x, {
+        Size = UDim2.fromOffset(u - z * 2, 12), Position = UDim2.fromOffset(z, 86),
+        Text = "Get a key, then paste it above", TextSize = 9, TextColor3 = t.Muted,
+    })
+    w.Update = function(B)
+        if A then
+            local C = liveText(s, B.fps, B.ping, w.accentHex, o)
+            if y.avatar then
+                C = esc(s.displayName) .. (C ~= "" and "   " .. C or "")
+            end
+            A.Text = C
+        end
+    end
+    return w
+end
+
+
+q.neon = function(r, s)
+    local t = s.theme
+    local u, v = 340, 206
+    local w = newUI(makeRoot(r, t, u, v, 16), u, v, s)
+    local x = w.Root
+    local y = s.show
+    for z, A in ipairs(x:GetChildren()) do
+        if A:IsA("UIStroke") then
+            A.Color = t.Accent
+            A.Thickness = 1.5
+        end
+    end
+    local z = Instance.new("UIGradient")
+    z.Rotation = 90
+    z.Color = ColorSequence.new(t.Background:Lerp(t.Accent, 0.12), t.Background)
+    z.Parent = x
+
+    badge(w, x, t, s, 34, (u - 34) / 2, 16, 17)
+    label(x, {
+        Size = UDim2.fromOffset(u - 40, 18), Position = UDim2.fromOffset(20, 56),
+        Text = s.title, Font = Enum.Font.GothamBold, TextSize = 15, TextColor3 = t.Text,
+        TextXAlignment = Enum.TextXAlignment.Center,
+    })
+    label(x, {
+        Size = UDim2.fromOffset(u - 40, 12), Position = UDim2.fromOffset(20, 75),
+        Text = "Made by " .. s.madeBy, TextSize = 9, TextColor3 = t.Muted,
+        TextXAlignment = Enum.TextXAlignment.Center,
+    })
+    w.InfoAlign = Enum.TextXAlignment.Center
+    makeControls(w, x, t, {x = 20, w = u - 40, boxY = 98, boxH = 30, btnY = 134, btnH = 28, radius = 14})
+    w.Status = label(x, {
+        Size = UDim2.fromOffset(u - 40, 12), Position = UDim2.fromOffset(20, 168),
+        Text = "Get a key, then paste it above", TextSize = 9, TextColor3 = t.Muted,
+        TextXAlignment = Enum.TextXAlignment.Center,
+    })
+    local A
+    if y.avatar or y.fps or y.ping then
+        A = label(x, {
+            Size = UDim2.fromOffset(u - 40, 12), Position = UDim2.fromOffset(20, 186),
+            RichText = true, TextSize = 8, TextColor3 = t.Muted, TextXAlignment = Enum.TextXAlignment.Center,
+        })
+    end
+    w.Update = function(B)
+        if A then
+            local C = liveText(s, B.fps, B.ping, w.accentHex, {
+                fps = function(C, D) return hexTag(C, tostring(D)) .. " fps" end,
+                ping = function(C, D) return hexTag(C, tostring(D)) .. " ms" end,
+                sep = "  ·  ",
+            })
+            if y.avatar then
+                C = esc(s.displayName) .. (C ~= "" and "  ·  " .. C or "")
+            end
+            A.Text = C
+        end
+    end
+    return w
+end
+
+
+q.side = function(r, s)
+    local t = s.theme
+    local u, v = 420, 190
+    local w = newUI(makeRoot(r, t, u, v, 12), u, v, s)
+    local x = w.Root
+    local y = s.show
+    local z = 112
+
+    new("Frame", {Size = UDim2.fromOffset(z, v), BackgroundColor3 = t.Panel, BorderSizePixel = 0}, x)
+    new("Frame", {Size = UDim2.fromOffset(1, v), Position = UDim2.fromOffset(z, 0), BackgroundColor3 = t.Border, BorderSizePixel = 0}, x)
+    badge(w, x, t, s, 20, 12, 14, 5)
+    label(x, {
+        Size = UDim2.fromOffset(z - 42, 14), Position = UDim2.fromOffset(38, 17),
+        Text = s.madeBy, Font = Enum.Font.GothamBold, TextSize = 10, TextColor3 = t.Text,
+    })
+    local A = new("Frame", {
+        Size = UDim2.fromOffset(z - 16, 24), Position = UDim2.fromOffset(8, 46),
+        BackgroundColor3 = t.Accent:Lerp(t.Panel, 0.82), BorderSizePixel = 0,
+    }, x)
+    corner(A, 5)
+    new("Frame", {Size = UDim2.fromOffset(2, 14), Position = UDim2.fromOffset(0, 5), BackgroundColor3 = t.Accent, BorderSizePixel = 0}, A)
+    label(A, {Size = UDim2.fromOffset(z - 30, 24), Position = UDim2.fromOffset(10, 0), Text = "Key", Font = Enum.Font.GothamBold, TextSize = 10, TextColor3 = t.Text})
+    local B
+    if y.gameTitle or y.gameId then
+        B = label(x, {
+            Size = UDim2.fromOffset(z - 24, 26), Position = UDim2.fromOffset(18, 76),
+            RichText = true, Text = "Loading...", TextSize = 8, TextColor3 = t.Muted,
+            TextWrapped = true, TextTruncate = Enum.TextTruncate.None, TextYAlignment = Enum.TextYAlignment.Top,
+        })
+    end
+    if y.avatar then
+        w.Avatar = circle(x, t, 22, 12, v - 34)
+        label(x, {
+            Size = UDim2.fromOffset(z - 44, 14), Position = UDim2.fromOffset(40, v - 30),
+            Text = s.displayName, Font = Enum.Font.GothamBold, TextSize = 9, TextColor3 = t.Text,
+        })
+    end
+
+    local C = z + 16
+    local D = u - C - 16
+    label(x, {
+        Size = UDim2.fromOffset(D, 18), Position = UDim2.fromOffset(C, 14),
+        Text = s.title, Font = Enum.Font.GothamBold, TextSize = 14, TextColor3 = t.Text,
+    })
+    makeControls(w, x, t, {x = C, w = D, boxY = 42, boxH = 30, btnY = 78, btnH = 28, radius = 7})
+    w.Status = label(x, {
+        Size = UDim2.fromOffset(D, 12), Position = UDim2.fromOffset(C, 114),
+        Text = "Get a key, then paste it above", TextSize = 9, TextColor3 = t.Muted,
+    })
+    local E = label(x, {
+        Size = UDim2.fromOffset(D, 14), Position = UDim2.fromOffset(C, 160),
+        RichText = true, TextSize = 9, TextColor3 = t.Muted,
+    })
+    w.Update = function(F)
+        if B then
+            local G = {}
+            if y.gameTitle then G[#G + 1] = esc(F.game or "Loading...") end
+            if y.gameId then G[#G + 1] = hexTag(w.accentHex, tostring(s.placeId)) end
+            B.Text = table.concat(G, "\n")
+        end
+        local G = liveText(s, F.fps, F.ping, w.accentHex, o)
+        E.Text = (G ~= "" and G .. "   " or "") .. "Script " .. hexTag(w.accentHex, "live")
+    end
+    return w
+end
+
+
+
+function a:Start(r)
+    r = r or {}
+    local s = r.Script
+    assert(type(s) == "string", "Zynokey:Start needs a Script name, e.g. zyno/baseplate")
+
+    local t = c.LocalPlayer
+
+    
+    local u, v = l.load(s)
+
+    
+    local w = fetchConfig(s)
+
+    
+    
+    local x = nil
+    local y = gameSupported(w.games)
+    if w.keyless == true and w.autoRun == true and w.live ~= false and y then
+        local z, A = validate(s, "")
+        if z then
+            RunMainScript(z)
+            return
+        end
+        x = A or "Couldn't load the script"
+    end
+
+    local z = w.design
+    if type(q[z]) ~= "function" then
+        z = r.Design
+    end
+    if type(q[z]) ~= "function" then
+        z = "profile"
+    end
+
+    local A = {avatar = true, gameTitle = true, gameId = true, fps = true, ping = true}
+    if type(w.show) == "table" then
+        for B in pairs(A) do
+            if w.show[B] == false then
+                A[B] = false
+            end
+        end
+    end
+
+    local B = buildTheme(r.Theme, w.theme)
+    local C = w.keyLink or r.KeyLink or (b .. "/" .. s .. "/get-key")
+
+    local D = {
+        theme = B,
+        title = w.title or r.Title or "Key System",
+        madeBy = w.madeBy or r.MadeBy or "Zynokey",
+        show = A,
+        displayName = t.DisplayName,
+        placeId = game.PlaceId,
+        logo = type(w.logo) == "string" and w.logo or "",
+        info = type(w.info) == "string" and w.info or "",
+        discord = (w.discordButton == true and type(w.discord) == "string") and w.discord or "",
+    }
+
+    local E = {}
+
+    local F = new("ScreenGui", {
+        Name = "ZynokeyKey",
+        ResetOnSpawn = false,
+        IgnoreGuiInset = true,
+        DisplayOrder = 100,
+    }, parentGui())
+
+    local G = q[z](F, D)
+    addInfo(G, D, B)
+    addDiscord(G, D)
+    
+    do
+        local H = G.Status
+        openGap(G, H.Position.Y.Offset + H.Size.Y.Offset, 13)
+        H.Size = H.Size + UDim2.fromOffset(0, 13)
+        H.TextWrapped = true
+        H.TextTruncate = Enum.TextTruncate.None
+        H.TextYAlignment = Enum.TextYAlignment.Top
+    end
+    local H, I, J = G.Root, G.Width, G.Height
+
+    
+    local K = w.keyless == true
+    if K then
+        u = nil
+        local L = G.Layout
+        if L then
+            local M = L.inline and L.boxH or L.btnH
+            local N = L.inline and L.boxY or (L.boxY + ((L.btnY + L.btnH - L.boxY) - M) / 2)
+            G.Box.Visible = false
+            G.GetKey.Visible = false
+            G.Submit.Position = UDim2.fromOffset(L.x, N)
+            G.Submit.Size = UDim2.fromOffset(L.w, M)
+            G.Submit.Text = tostring(G.Submit.Text):sub(1, 1) == "[" and "[ RUN SCRIPT ]" or "Run script"
+        end
+    elseif u then
+        G.Box.Text = u
+    end
+
+    
+    local L, M = n.apply(H, w.windowSize or r.WindowSize)
+    local function scaledSize()
+        return I * M.Scale, J * M.Scale
+    end
+
+    local N = {game = nil, fps = 0, ping = 0}
+    G.Update(N)
+
+    
+    if G.Avatar then
+        task.spawn(function()
+            local O, P = pcall(c.GetUserThumbnailAsync, c, t.UserId,
+                Enum.ThumbnailType.HeadShot, Enum.ThumbnailSize.Size100x100)
+            if O and G.Avatar.Parent then
+                G.Avatar.Image = P
+            end
+        end)
+    end
+    task.spawn(function()
+        N.game = getGameName()
+        if H.Parent then
+            G.Update(N)
+        end
+    end)
+    if G.Logo then
+        task.spawn(loadLogo, G.Logo, D.logo)
+    end
+
+    
+    for O, P in ipairs(G.Buttons) do
+        local Q, R, S = P[1], P[2], P[3]
+        Q.MouseEnter:Connect(function()
+            f:Create(Q, TweenInfo.new(0.15), {BackgroundColor3 = S}):Play()
+        end)
+        Q.MouseLeave:Connect(function()
+            f:Create(Q, TweenInfo.new(0.15), {BackgroundColor3 = R}):Play()
+        end)
+    end
+    G.Box.Focused:Connect(function()
+        f:Create(G.BoxStroke, TweenInfo.new(0.15), {Color = G.FocusColor}):Play()
+    end)
+    G.Box.FocusLost:Connect(function()
+        f:Create(G.BoxStroke, TweenInfo.new(0.15), {Color = G.BoxStrokeNormal}):Play()
+    end)
+
+    
+    local function clamp(O)
+        local P = workspace.CurrentCamera
+        local Q = P and P.ViewportSize or Vector2.new(1280, 720)
+        local R, S = scaledSize()
+        return Vector2.new(
+            math.clamp(O.X, 0, math.max(0, Q.X - R)),
+            math.clamp(O.Y, 0, math.max(0, Q.Y - S))
+        )
+    end
+
+    local O = workspace.CurrentCamera
+    local P = O and O.ViewportSize or Vector2.new(1280, 720)
+    local Q, R = scaledSize()
+    local S = Vector2.new((P.X - Q) / 2, (P.Y - R) / 2)
+    local T = S
+    H.Position = UDim2.fromOffset(T.X, T.Y)
+
+    local U, V, W = false, nil, nil
+
+    local function isPress(X)
+        return X.UserInputType == Enum.UserInputType.MouseButton1
+            or X.UserInputType == Enum.UserInputType.Touch
+    end
+
+    local function hookDrag(X)
+        X.InputBegan:Connect(function(Y)
+            if isPress(Y) then
+                U = true
+                V = Y.Position
+                W = S
+            end
+        end)
+    end
+
+    hookDrag(H)
+    for X, Y in ipairs(H:GetDescendants()) do
+        if Y:IsA("GuiObject") and not Y:IsA("TextBox") and not Y:IsA("TextButton") then
+            hookDrag(Y)
+        end
+    end
+
+    E[#E + 1] = d.InputChanged:Connect(function(X)
+        if U and (X.UserInputType == Enum.UserInputType.MouseMovement
+            or X.UserInputType == Enum.UserInputType.Touch) then
+            local Y = X.Position - V
+            S = clamp(W + Vector2.new(Y.X, Y.Y))
+        end
+    end)
+
+    E[#E + 1] = d.InputEnded:Connect(function(X)
+        if isPress(X) then
+            U = false
+        end
+    end)
+
+    
+    local X, Y = 0, 0
+    E[#E + 1] = e.RenderStepped:Connect(function(Z)
+        if not U then
+            S = clamp(S) 
+        end
+        T = T:Lerp(S, 1 - math.exp(-Z * 18))
+        H.Position = UDim2.fromOffset(math.floor(T.X + 0.5), math.floor(T.Y + 0.5))
+
+        X += 1
+        Y += Z
+        if Y >= 0.5 then
+            N.fps = math.floor(X / Y + 0.5)
+            N.ping = getPing()
+            G.Update(N)
+            X, Y = 0, 0
+        end
+    end)
+
+    F.Destroying:Connect(function()
+        for Z, _ in ipairs(E) do
+            _:Disconnect()
+        end
+    end)
+
+    
+    f:Create(H, TweenInfo.new(0.35, Enum.EasingStyle.Quint, Enum.EasingDirection.Out),
+        {GroupTransparency = 0}):Play()
+
+    
+    local Z = false
+
+    
+    local _ = Color3.fromRGB(88, 214, 120)
+    local aa = Color3.fromRGB(255, 196, 77)
+    local ab = G.Status.Font == Enum.Font.Code
+    if not ab then
+        G.Status.Font = Enum.Font.GothamMedium
+    end
+    G.Status.TextSize = math.max(G.Status.TextSize, 10)
+
+    local function setStatus(ac, ad)
+        if ab then
+            ac = "> " .. tostring(ac):lower()
+        end
+        G.Status.Text = ac
+        G.Status.TextColor3 = ad
+    end
+
+    
+    local ac = {
+        invalid = "Incorrect key. Check it and try again",
+        expired = "This key has expired. Press Get key for a new one",
+        wrong_device = "This key is locked to another device",
+        revoked = "This key was removed. Press Get key for a new one",
+        no_hwid = "Your executor did not send a device ID. Try another executor",
+        blacklisted = "You are not allowed to use this script",
+        wrong_game = "This script doesn't work in this game",
+        not_live = "This script is not live right now",
+        disabled = "This script was turned off by Zynokey",
+        not_found = "Script not found. Ask the creator for a new loader",
+        rate_limited = "Too many tries. Wait a minute and try again",
+    }
+
+    
+    local function flashBox(ad)
+        if not G.BoxStroke then
+            return
+        end
+        G.BoxStroke.Color = ad
+        f:Create(G.BoxStroke, TweenInfo.new(1.4), {Color = G.BoxStrokeNormal}):Play()
+    end
+
+    
+    local function shake()
+        local ad = G.Box
+        local ae = ad.Position
+        task.spawn(function()
+            for af, ag in ipairs({-6, 6, -4, 4, -2, 0}) do
+                ad.Position = ae + UDim2.fromOffset(ag, 0)
+                task.wait(0.035)
+            end
+            ad.Position = ae
+        end)
+    end
+
+    if w.live == false then
+        setStatus("This script is not live right now", B.Error)
+    elseif not y then
+        setStatus("This script doesn't work in this game", B.Error)
+    elseif x then
+        setStatus(x, B.Error)
+    elseif K then
+        setStatus("No key needed. Press Run script", B.Muted)
+    elseif u then
+        if v and v > 0 then
+            setStatus("Saved key, expires in " .. timeLeft(v - os.time()) .. ". Press Submit", B.Muted)
+        else
+            setStatus("Saved key found, press Submit", B.Muted)
+        end
+    end
+
+    G.GetKey.MouseButton1Click:Connect(function()
+        if copyText(C) then
+            setStatus("Key link copied! Open it in your browser", B.Accent)
+        else
+            setStatus("Open this link: " .. C, B.Muted)
+        end
+    end)
+
+    local function submit()
+        if Z then
+            return
+        end
+        if not y then
+            setStatus("This script doesn't work in this game", B.Error)
+            return
+        end
+        local ad = ""
+        if not K then
+            ad = G.Box.Text:gsub("%s+", "")
+            if ad == "" then
+                setStatus("Paste your key in the box first", B.Error)
+                return
+            end
+        end
+
+        Z = true
+        setStatus(K and "Loading, please wait..." or "Checking your key, please wait...", aa)
+
+        local ae, af, ag = validate(s, ad)
+        if not ae then
+            local ah = type(ag) == "string" and ag or nil
+            setStatus((ah and ac[ah]) or af or "Incorrect key. Check it and try again", B.Error)
+            if not K then
+                flashBox(B.Error)
+                shake()
+            end
+            
+            if u and ad == u
+                and (ag == "invalid" or ag == "revoked" or ag == "expired" or ag == "wrong_device") then
+                l.clear(s)
+                u = nil
+            end
+            Z = false
+            return
+        end
+
+        
+        if not K and type(ag) == "table" and ag.kind then
+            l.save(s, ad, ag.expires or 0)
+        end
+        local ah = "Correct key! Loading the script, please wait..."
+        if K then
+            ah = "Loading the script, please wait..."
+        elseif type(ag) == "table" and ag.kind then
+            if ag.expires and ag.expires > 0 then
+                ah = "Correct key! It lasts " .. timeLeft(ag.expires - os.time()) .. ". Loading..."
+            else
+                ah = "Correct key! It never expires. Loading..."
+            end
+        end
+        setStatus(ah, _)
+        flashBox(_)
+        G.Submit.Text = ab and "[ OK ]" or "Correct!"
+        task.wait(1.1)
+
+        local ai = f:Create(H, TweenInfo.new(0.25), {GroupTransparency = 1})
+        ai:Play()
+        ai.Completed:Wait()
+        F:Destroy()
+        RunMainScript(ae)
+    end
+
+    if G.Discord then
+        G.Discord.MouseButton1Click:Connect(function()
+            if copyText(D.discord) then
+                setStatus("Discord invite copied! Open it in your browser", B.Accent)
+            else
+                setStatus("Join: " .. D.discord, B.Muted)
+            end
+        end)
+    end
+
+    G.Submit.MouseButton1Click:Connect(submit)
+    G.Box.FocusLost:Connect(function(ad)
+        if ad then
+            submit()
+        end
+    end)
+end
+
+return a
+
+]=]
+
+local _fn = loadstring(_payload)
+if _fn then return _fn() end
+return { Start = function() end }
